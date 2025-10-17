@@ -1,0 +1,1181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Star Theatre - Premium Cinema Experience</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #0a0a0a;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .bg-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(10,10,10,0.95) 0%, rgba(20,20,30,0.9) 100%);
+            z-index: -1;
+        }
+
+        .bg-pattern {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(255, 215, 0, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(220, 20, 60, 0.05) 0%, transparent 50%);
+            z-index: -1;
+            animation: pulse 8s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.6; }
+        }
+
+        header {
+            background: linear-gradient(180deg, rgba(0,0,0,0.95) 0%, rgba(0,0,0,0.7) 100%);
+            backdrop-filter: blur(10px);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 2px solid rgba(255, 215, 0, 0.3);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .header-content {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        header h1 {
+            font-size: 2rem;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            text-align: center;
+            font-weight: 800;
+            letter-spacing: 3px;
+            margin-bottom: 0.5rem;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+        }
+
+        nav ul li a {
+            color: #fff;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            padding: 0.5rem 1.5rem;
+            border-radius: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            display: inline-block;
+            min-width: 100px;
+            text-align: center;
+        }
+
+        nav ul li a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        nav ul li a:hover::before {
+            left: 100%;
+        }
+
+        nav ul li a:hover {
+            background: rgba(255, 215, 0, 0.2);
+            color: #FFD700;
+            transform: translateY(-2px);
+        }
+
+        section {
+            display: none;
+            min-height: calc(100vh - 140px);
+            padding: 2rem;
+            animation: fadeInUp 0.6s ease;
+            overflow-y: auto;
+        }
+
+        section.active {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #shows.active,
+        #snacks.active,
+        #contact.active,
+        #booking.active,
+        #about.active,
+        #receipt.active {
+            justify-content: flex-start;
+            padding-top: 3rem;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .hero {
+            text-align: center;
+            width: 100%;
+        }
+
+        .hero h2 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #DC143C 0%, #FFD700 50%, #FFA500 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-weight: 900;
+        }
+
+        .hero p {
+            font-size: 1.3rem;
+            margin-bottom: 2rem;
+            color: #ddd;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+            line-height: 1.6;
+            background: rgba(0,0,0,0.6);
+            padding: 1rem 2rem;
+            border-radius: 15px;
+        }
+
+        .slideshow-container {
+            position: relative;
+            max-width: 900px;
+            margin: 2rem auto;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 15px 60px rgba(255, 215, 0, 0.4);
+        }
+
+        .slide {
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+
+        .slide.active-slide {
+            display: block;
+        }
+
+        .slide img {
+            width: 100%;
+            height: 450px;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        .slide-info {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(to top, rgba(0,0,0,0.9), transparent);
+            padding: 2rem;
+            color: #fff;
+        }
+
+        .slide-info h3 {
+            font-size: 2rem;
+            color: #FFD700;
+            margin-bottom: 0.5rem;
+        }
+
+        .slide-info p {
+            font-size: 1.1rem;
+            color: #ddd;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .about-content {
+            max-width: 900px;
+            padding: 2rem;
+            background: rgba(20, 20, 30, 0.8);
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+            margin: 0 auto;
+        }
+
+        .about-content h2 {
+            font-size: 2.5rem;
+            color: #FFD700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .about-content p {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #ddd;
+            text-align: justify;
+        }
+
+        #shows {
+            width: 100%;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        #shows h2 {
+            font-size: 2.5rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            color: #FFD700;
+        }
+
+        .show-list {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 2rem;
+            width: 100%;
+        }
+
+        .show {
+            background: linear-gradient(145deg, rgba(30, 30, 40, 0.9), rgba(20, 20, 30, 0.9));
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.7);
+            transition: all 0.4s ease;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            position: relative;
+        }
+
+        .show::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 215, 0, 0.1), transparent);
+            transition: left 0.6s;
+        }
+
+        .show:hover::before {
+            left: 100%;
+        }
+
+        .show:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(255, 215, 0, 0.4);
+            border-color: #FFD700;
+        }
+
+        .show-poster {
+            width: 100%;
+            height: 350px;
+            object-fit: cover;
+        }
+
+        .show-info {
+            padding: 1.5rem;
+        }
+
+        .show h4 {
+            font-size: 1.5rem;
+            color: #FFD700;
+            margin-bottom: 0.5rem;
+        }
+
+        .show .price {
+            font-size: 1.3rem;
+            color: #FFA500;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .show p {
+            color: #bbb;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+            font-size: 0.95rem;
+        }
+
+        .book-button {
+            display: inline-block;
+            padding: 0.8rem 2rem;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+            font-weight: 700;
+            text-decoration: none;
+            border-radius: 30px;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            box-shadow: 0 5px 20px rgba(255, 215, 0, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .book-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.6);
+            background: linear-gradient(135deg, #FFA500 0%, #FFD700 100%);
+        }
+
+        .contact-form, .booking-form {
+            max-width: 550px;
+            background: rgba(20, 20, 30, 0.9);
+            padding: 2rem;
+            border-radius: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 215, 0, 0.2);
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+            margin: 0 auto;
+        }
+
+        .contact-form h2, .booking-form h2 {
+            font-size: 2rem;
+            color: #FFD700;
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .booking-form #selected-show {
+            font-size: 1.2rem;
+            color: #FFA500;
+            margin-bottom: 1rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        form label {
+            display: block;
+            margin-bottom: 0.3rem;
+            color: #FFD700;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        form input, form textarea, form select {
+            width: 100%;
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+            background: rgba(0,0,0,0.5);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+            border-radius: 10px;
+            color: #fff;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        form input:focus, form textarea:focus, form select:focus {
+            outline: none;
+            border-color: #FFD700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+        }
+
+        form button {
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+            color: #000;
+            font-weight: 700;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1.1rem;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        form button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(255, 215, 0, 0.6);
+        }
+
+        .seat-selection {
+            margin: 1.5rem 0;
+            padding: 1rem;
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+
+        .screen {
+            background: #fff;
+            height: 10px;
+            width: 80%;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            box-shadow: 0 3px 10px rgba(255,255,255,0.5);
+        }
+
+        .screen-label {
+            text-align: center;
+            color: #FFD700;
+            margin-bottom: 15px;
+            font-size: 0.9rem;
+        }
+
+        .seats-container {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            gap: 8px;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .seat {
+            width: 30px;
+            height: 30px;
+            background: #444;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #666;
+        }
+
+        .seat:hover:not(.occupied) {
+            background: #FFD700;
+            transform: scale(1.1);
+        }
+
+        .seat.selected {
+            background: #4CAF50;
+            border-color: #4CAF50;
+        }
+
+        .seat.occupied {
+            background: #f44336;
+            cursor: not-allowed;
+            border-color: #f44336;
+        }
+
+        .seat-legend {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 15px;
+            font-size: 0.85rem;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .legend-box {
+            width: 20px;
+            height: 20px;
+            border-radius: 4px;
+        }
+
+        .snacks-section {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .snacks-section h2 {
+            font-size: 2.5rem;
+            color: #FFD700;
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        .snacks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .snack-item {
+            background: rgba(30, 30, 40, 0.9);
+            padding: 1.5rem;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 215, 0, 0.2);
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .snack-item:hover {
+            border-color: #FFD700;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+        }
+
+        .snack-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+
+        .snack-item h4 {
+            color: #FFD700;
+            margin-bottom: 0.5rem;
+            font-size: 1.3rem;
+        }
+
+        .snack-item .price {
+            color: #FFA500;
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .quantity-control {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .quantity-control button {
+            width: 35px;
+            height: 35px;
+            background: #FFD700;
+            border: none;
+            border-radius: 5px;
+            color: #000;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1.3rem;
+        }
+
+        .quantity-control input {
+            width: 60px;
+            text-align: center;
+            padding: 0.5rem;
+            margin: 0;
+        }
+
+        .checkout-btn-container {
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .receipt {
+            background: rgba(255, 255, 255, 0.95);
+            color: #000;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 500px;
+            margin: 0 auto;
+            box-shadow: 0 10px 50px rgba(0,0,0,0.5);
+        }
+
+        .receipt h2 {
+            text-align: center;
+            color: #FFD700;
+            margin-bottom: 1.5rem;
+            border-bottom: 3px solid #FFD700;
+            padding-bottom: 0.5rem;
+        }
+
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.8rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px dashed #ccc;
+        }
+
+        .receipt-total {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-top: 1rem;
+            padding-top: 1rem;
+            border-top: 3px solid #000;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        footer {
+            background: rgba(0,0,0,0.9);
+            padding: 1rem;
+            text-align: center;
+            color: #888;
+            border-top: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @media (max-width: 1200px) {
+            .show-list {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (max-width: 900px) {
+            .show-list {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 768px) {
+            nav ul {
+                gap: 1.5rem;
+            }
+
+            .show-list {
+                grid-template-columns: 1fr;
+            }
+
+            .seats-container {
+                grid-template-columns: repeat(8, 1fr);
+                gap: 6px;
+            }
+            
+            .seat {
+                width: 25px;
+                height: 25px;
+            }
+
+            .hero h2 {
+                font-size: 2.5rem;
+            }
+
+            .snacks-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-overlay"></div>
+    <div class="bg-pattern"></div>
+
+    <header>
+        <div class="header-content">
+            <h1>⭐ STAR THEATRE ⭐</h1>
+            <nav>
+                <ul>
+                    <li><a onclick="showSection('home')">Home</a></li>
+                    <li><a onclick="showSection('about')">About Us</a></li>
+                    <li><a onclick="showSection('shows')">Shows</a></li>
+                    <li><a onclick="showSection('snacks')">Snacks</a></li>
+                    <li><a onclick="showSection('contact')">Contact Us</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="home" class="hero active">
+        <h2>Welcome to Star Theatre</h2>
+        <p>Experience the magic of live performances and cinematic excellence in our state-of-the-art venue. Where stories come alive and memories are made.</p>
+        
+        <div class="slideshow-container">
+            <div class="slide active-slide">
+                <img src="https://tse2.mm.bing.net/th/id/OIP.x-emjYoqRK2xGlBDyq0rEgHaDt?pid=Api&P=0&h=180" alt="Dashavtar">
+                <div class="slide-info">
+                    <h3>Dashavtar</h3>
+                    <p>A story of forest protector of konkan - sep 2025</p>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://wallpapercave.com/wp/wp11843891.jpg" alt="Ved">
+                <div class="slide-info">
+                    <h3>Ved </h3>
+                    <p>A very beautiful love story - March 21, 2024</p>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://www.heyuguys.com/images/2013/04/The-Conjuring-Banner.jpg" alt="Conjuring ">
+                <div class="slide-info">
+                    <h3>Conjuring</h3>
+                    <p>The revolutionary story of America's founding father - july 19, 2024</p>
+                </div>
+            </div>
+            <div class="slide">
+                <img src="https://images.unsplash.com/photo-1485846234645-a62644f84728?w=900&h=450&fit=crop" alt="The Phantom">
+                <div class="slide-info">
+                    <h3>The Phantom</h3>
+                    <p>A haunting tale of mystery and music - May 5, 2024</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="about">
+        <div class="about-content">
+            <h2>About Star Theatre</h2>
+            <p>Welcome to Star Theatre, your premier destination for an unforgettable movie experience. We are passionate about bringing the latest blockbusters, timeless classics, and independent films to the big screen. With state-of-the-art sound and projection technology, comfortable seating, and a welcoming atmosphere, we strive to create the perfect environment for film lovers of all kinds. Whether you're here for a solo screening, a family outing, or a special event, we are dedicated to making every visit memorable. Our commitment to excellence extends beyond the screen, with exceptional customer service and amenities that elevate your entire experience.</p>
+        </div>
+    </section>
+
+    <section id="shows">
+        <h2>Upcoming Shows</h2>
+        <div class="show-list">
+            <div class="show">
+                <img src="https://c8.alamy.com/comp/PMAABM/romeo-juliet-2013-poster-PMAABM.jpg" alt="Romeo & Juliet" class="show-poster">
+                <div class="show-info">
+                    <h4>Romeo & Juliet</h4>
+                    <p class="price">₹350 per ticket</p>
+                    <p>A timeless story of love and fate.<br><strong>Date: February 14, 2024</strong></p>
+                    <a href="#" class="book-button" onclick="openBookingForm('Romeo & Juliet', 'February 14, 2024', 350); return false;">Book Tickets</a>
+                </div>
+            </div>
+            <div class="show">
+                <img src="https://media-cache.cinematerial.com/p/500x/cnrnzqmd/les-miserables-japanese-movie-poster.jpg?v=1456574287" alt="Les Misérables" class="show-poster">
+                <div class="show-info">
+                    <h4>Les Misérables</h4>
+                    <p class="price">₹400 per ticket</p>
+                    <p>The epic tale of redemption and revolution.<br><strong>Date: March 21, 2024</strong></p>
+                    <a href="#" class="book-button" onclick="openBookingForm('Les Misérables', 'March 21, 2024', 400); return false;">Book Tickets</a>
+                </div>
+            </div>
+            <div class="show">
+                <img src="https://pm1.narvii.com/6959/b0a35affb03e376b6abfa711e42bb756ddb3f3f7r1-1463-2048v2_hq.jpg" alt="Hamilton" class="show-poster">
+                <div class="show-info">
+                    <h4>Hamilton</h4>
+                    <p class="price">₹450 per ticket</p>
+                    <p>The revolutionary story of America's founding father.<br><strong>Date: April 10, 2024</strong></p>
+                    <a href="#" class="book-button" onclick="openBookingForm('Hamilton', 'April 10, 2024', 450); return false;">Book Tickets</a>
+                </div>
+            </div>
+            <div class="show">
+                <img src="https://images.justwatch.com/poster/333003706/s718/dashavatar.jpg" alt="dashavatar" class="show-poster">
+                <div class="show-info">
+                    <h4>Dashavatar</h4>
+                    <p class="price">₹380 per ticket</p>
+                    <p>A story of forest protector in konkan.<br><strong>Date: Sep 12, 2025</strong></p>
+                    <a href="#" class="book-button" onclick="openBookingForm('The Phantom', 'May 5, 2024', 380); return false;">Book Tickets</a>
+                </div>
+            </div>
+            <div class="show">
+                <img src="https://ik.imagekit.io/j83rchiauw/seo_popular_master/202309251257_lYdyPoiGpZkCa0O8.jpg" alt="Ved" class="show-poster">
+                <div class="show-info">
+                    <h4>ved</h4>
+                    <p class="price">₹420 per ticket</p>
+                    <p>The beautiful love story .<br><strong>Date: Dec 20, 2024</strong></p>
+                    <a href="#" class="book-button" onclick="openBookingForm('Wicked', 'May 20, 2024', 420); return false;">Book Tickets</a>
+                </div>
+            </div>
+            <div class="show">
+                <img src="https://www.themoviedb.org/t/p/original/v4YvCXK7faRsL4JEvKnUzm5URgK.jpg" alt="The Lion King" class="show-poster">
+                <div class="show-info">
+                    <h4>The Lion King </h4>
+                    <p class="price">₹390 per ticket</p>
+                    <p>inspiring story of a lion's cub<br><strong>Date: June 8, 2024</strong></p>
+                    <a href="#" class="book-button" onclick="openBookingForm('Chicago', 'June 8, 2024', 390); return false;">Book Tickets</a>
+                </div>
+            </div>
+            <div class="show">
+                <img src="https://images.unsplash.com/photo-1514306191717-452ec28c7814?w=400&h=500&fit=crop" alt="The Lion King" class="show-poster">
+                <div class="show-info">
+                    <h4>The Lion King</h4>
+                    <p class="price">₹480 per ticket</p>
+                    <p>Experience the circle of life in this spectacular show.<br><strong>Date: June 25, 2024</strong></p>
+                    <a href="#" class="book-button" onclick="openBookingForm('The Lion King', 'June 25, 2024', 480); return false;">Book Tickets</a>
+                </div>
+            </div>
+            <div class="show">
+                <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?w=400&h=500&fit=crop" alt="Cats" class="show-poster">
+                <div class="show-info">
+                    <h4>Cats</h4>
+                    <p class="price">₹360 per ticket</p>
+                    <p>Enter the magical world of the Jellicle Cats.<br><strong>Date: July 10, 2024</strong></p>
+                    <a href="#" class="book-button" onclick="openBookingForm('Cats', 'July 10, 2024', 360); return false;">Book Tickets</a>
+                </div>
+            </div>
+        </div> </section>
+
+    <section id="snacks">
+        <div class="snacks-section">
+            <h2>Our Snacks Menu</h2>
+            <div class="snacks-grid">
+                <div class="snack-item" data-name="Classic Popcorn" data-price="150">
+                    <img src="https://thumbs.dreamstime.com/b/classic-popcorn-tall-classic-box-theater-popcorn-closeup-classic-popcorn-tall-classic-box-theater-popcorn-closeup-ai-345533087.jpg" alt="Popcorn">
+                    <h4>Classic Popcorn</h4>
+                    <p class="price">₹150</p>
+                    <div class="quantity-control">
+                        <button class="minus-btn">-</button>
+                        <input type="number" value="0" min="0" readonly>
+                        <button class="plus-btn">+</button>
+                    </div>
+                </div>
+                <div class="snack-item" data-name="Cheesy Nachos" data-price="200">
+                    <img src="https://spinneyfields.com/wp-content/uploads/2020/04/Easy-Loaded-Nachos-header-image-scaled.jpg" alt="Nachos">
+                    <h4>Cheesy Nachos</h4>
+                    <p class="price">₹200</p>
+                    <div class="quantity-control">
+                        <button class="minus-btn">-</button>
+                        <input type="number" value="0" min="0" readonly>
+                        <button class="plus-btn">+</button>
+                    </div>
+                </div>
+                <div class="snack-item" data-name="Fizzy Soda" data-price="80">
+                    <img src="https://thumbs.dreamstime.com/b/capture-fizz-freshness-fizzy-soda-can-highresolution-images-perfect-soft-drink-ads-thirstquenching-visuals-320615736.jpg" alt="Soda">
+                    <h4>Fizzy Soda</h4>
+                    <p class="price">₹80</p>
+                    <div class="quantity-control">
+                        <button class="minus-btn">-</button>
+                        <input type="number" value="0" min="0" readonly>
+                        <button class="plus-btn">+</button>
+                    </div>
+                </div>
+                 <div class="snack-item" data-name="Classic Hot Dog" data-price="180">
+                    <img src="https://thumbs.dreamstime.com/b/classic-hot-dog-buns-pork-beef-sausage-wiener-frankfurter-mustard-322697699.jpg" alt="Hot Dog">
+                    <h4>Classic Hot Dog</h4>
+                    <p class="price">₹180</p>
+                    <div class="quantity-control">
+                        <button class="minus-btn">-</button>
+                        <input type="number" value="0" min="0" readonly>
+                        <button class="plus-btn">+</button>
+                    </div>
+                </div>
+            </div>
+            <div class="checkout-btn-container">
+                 <a href="#" class="book-button" id="proceedToBookingBtn">Add Snacks & Select Show</a>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <div class="contact-form">
+            <h2>Contact Us</h2>
+            <form id="contactForm">
+                <label for="contact-name">Name</label>
+                <input type="text" id="contact-name" name="name" required>
+
+                <label for="contact-email">Email</label>
+                <input type="email" id="contact-email" name="email" required>
+
+                <label for="contact-message">Message</label>
+                <textarea id="contact-message" name="message" rows="5" required></textarea>
+
+                <button type="submit">Send Message</button>
+            </form>
+        </div>
+    </section>
+    
+    <section id="booking">
+        <div class="booking-form">
+            <h2>Book Your Tickets</h2>
+            <div id="selected-show"></div>
+            <form id="bookingForm">
+                <input type="hidden" id="show-name" name="showName">
+                <input type="hidden" id="show-date" name="showDate">
+                <input type="hidden" id="ticket-price" name="ticketPrice">
+
+                <label for="customer-name">Name</label>
+                <input type="text" id="customer-name" name="customerName" required>
+
+                <label for="customer-email">Email</label>
+                <input type="email" id="customer-email" name="customerEmail" required>
+
+                <div class="seat-selection">
+                    <div class="screen-label">SCREEN THIS WAY</div>
+                    <div class="screen"></div>
+                    <div class="seats-container" id="seats-container">
+                        </div>
+                    <div class="seat-legend">
+                        <div class="legend-item"><div class="legend-box" style="background: #444;"></div> Available</div>
+                        <div class="legend-item"><div class="legend-box" style="background: #4CAF50;"></div> Selected</div>
+                        <div class="legend-item"><div class="legend-box" style="background: #f44336;"></div> Occupied</div>
+                    </div>
+                </div>
+
+                <div id="booking-summary" style="text-align: center; margin: 1rem 0; font-size: 1.1rem;">
+                    <p>Selected Seats: <strong id="selected-seats-display" style="color:#FFA500;">None</strong></p>
+                    <p>Total Ticket Cost: <strong style="color:#FFA500;">₹<span id="total-cost-display">0</span></strong></p>
+                </div>
+
+                <button type="submit">Confirm Booking</button>
+            </form>
+        </div>
+    </section>
+
+    <section id="receipt">
+        <div class="receipt">
+            <h2 style="color: #000; border-bottom: 3px solid #000;">Booking Confirmation</h2>
+            <div id="receipt-details">
+                </div>
+            <div class="receipt-total">
+                <span>TOTAL PAID</span>
+                <span id="receipt-total-amount">₹0</span>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2024 Star Theatre. All Rights Reserved.</p>
+    </footer>
+
+    <script>
+        // --- Global State ---
+        let bookingState = {
+            showName: '',
+            showDate: '',
+            ticketPrice: 0,
+            selectedSeats: [],
+            snacks: {}
+        };
+
+        // --- Section Navigation ---
+        function showSection(sectionId) {
+            document.querySelectorAll('section').forEach(section => {
+                section.classList.remove('active');
+            });
+            const activeSection = document.getElementById(sectionId);
+            if (activeSection) {
+                activeSection.classList.add('active');
+            }
+            window.scrollTo(0, 0); // Scroll to top on section change
+        }
+
+        // --- Home Page Slideshow ---
+        let slideIndex = 0;
+        const slides = document.querySelectorAll('.slide');
+        
+        function showSlides() {
+            if (slides.length === 0) return;
+            slides.forEach(slide => slide.classList.remove('active-slide'));
+            slideIndex++;
+            if (slideIndex > slides.length) { slideIndex = 1 }
+            slides[slideIndex - 1].classList.add('active-slide');
+            setTimeout(showSlides, 4000); // Change image every 4 seconds
+        }
+
+        // --- Booking Form Logic ---
+        function openBookingForm(showName, showDate, ticketPrice) {
+            bookingState.showName = showName;
+            bookingState.showDate = showDate;
+            bookingState.ticketPrice = ticketPrice;
+            bookingState.selectedSeats = []; // Clear previous seat selection
+            
+            document.getElementById('selected-show').innerHTML = `You are booking for: <strong>${showName}</strong> on ${showDate}`;
+            document.getElementById('show-name').value = showName;
+            document.getElementById('show-date').value = showDate;
+            document.getElementById('ticket-price').value = ticketPrice;
+            
+            generateSeats();
+            updateBookingSummary();
+            showSection('booking');
+        }
+
+        // --- Seat Selection Logic ---
+        const seatsContainer = document.getElementById('seats-container');
+        const TOTAL_SEATS = 80;
+
+        function generateSeats() {
+            seatsContainer.innerHTML = '';
+            const occupiedSeats = new Set();
+            while (occupiedSeats.size < 15) {
+                occupiedSeats.add(Math.floor(Math.random() * TOTAL_SEATS));
+            }
+
+            for (let i = 0; i < TOTAL_SEATS; i++) {
+                const seat = document.createElement('div');
+                seat.classList.add('seat');
+                if (occupiedSeats.has(i)) {
+                    seat.classList.add('occupied');
+                } else {
+                    seat.dataset.seatIndex = i;
+                    seat.addEventListener('click', toggleSeatSelection);
+                }
+                seatsContainer.appendChild(seat);
+            }
+        }
+
+        function toggleSeatSelection(event) {
+            const seat = event.target;
+            if (seat.classList.contains('occupied')) return;
+            
+            seat.classList.toggle('selected');
+            const seatIndex = seat.dataset.seatIndex;
+            
+            if (seat.classList.contains('selected')) {
+                bookingState.selectedSeats.push(seatIndex);
+            } else {
+                bookingState.selectedSeats = bookingState.selectedSeats.filter(s => s !== seatIndex);
+            }
+            updateBookingSummary();
+        }
+
+        function updateBookingSummary() {
+            const selectedSeatsDisplay = document.getElementById('selected-seats-display');
+            const totalCostDisplay = document.getElementById('total-cost-display');
+
+            selectedSeatsDisplay.textContent = bookingState.selectedSeats.length > 0 ? bookingState.selectedSeats.length : 'None';
+            const ticketCost = bookingState.selectedSeats.length * bookingState.ticketPrice;
+            totalCostDisplay.textContent = ticketCost;
+        }
+
+        // --- Snacks Logic ---
+        document.querySelectorAll('.quantity-control').forEach(control => {
+            const minusBtn = control.querySelector('.minus-btn');
+            const plusBtn = control.querySelector('.plus-btn');
+            const input = control.querySelector('input');
+            const snackItem = control.closest('.snack-item');
+            const snackName = snackItem.dataset.name;
+            const snackPrice = parseInt(snackItem.dataset.price);
+
+            minusBtn.addEventListener('click', () => {
+                let value = parseInt(input.value);
+                if (value > 0) {
+                    value--;
+                    input.value = value;
+                    updateSnacksState(snackName, value, snackPrice);
+                }
+            });
+
+            plusBtn.addEventListener('click', () => {
+                let value = parseInt(input.value);
+                value++;
+                input.value = value;
+                updateSnacksState(snackName, value, snackPrice);
+            });
+        });
+
+        function updateSnacksState(name, quantity, price) {
+            if (quantity > 0) {
+                bookingState.snacks[name] = { quantity, price };
+            } else {
+                delete bookingState.snacks[name];
+            }
+        }
+        
+        document.getElementById('proceedToBookingBtn').addEventListener('click', (e) => {
+            e.preventDefault();
+            if (Object.keys(bookingState.snacks).length > 0) {
+                 alert('Snacks added! Now, please select a show to continue.');
+            } else {
+                alert('You haven\'t selected any snacks. Please select a show from the "Shows" page to book tickets.');
+            }
+            showSection('shows');
+        });
+
+        // --- Form Submission and Receipt Generation ---
+        document.getElementById('bookingForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('customer-name').value;
+            const email = document.getElementById('customer-email').value;
+
+            if (!name || !email) {
+                alert('Please enter your name and email.');
+                return;
+            }
+
+            if (bookingState.selectedSeats.length === 0) {
+                alert('Please select at least one seat.');
+                return;
+            }
+
+            generateReceipt(name, email);
+            showSection('receipt');
+            
+            this.reset();
+            resetBookingState();
+        });
+        
+        document.getElementById('contactForm').addEventListener('submit', function(event) {
+            event.preventDefault();
+            alert('Thank you for your message! We will get back to you shortly.');
+            this.reset();
+            showSection('home');
+        });
+        
+        function generateReceipt(name, email) {
+            const receiptDetails = document.getElementById('receipt-details');
+            const receiptTotalAmount = document.getElementById('receipt-total-amount');
+            receiptDetails.innerHTML = ''; 
+
+            let totalTicketCost = bookingState.selectedSeats.length * bookingState.ticketPrice;
+            let totalSnackCost = 0;
+            
+            receiptDetails.innerHTML += `<div class="receipt-item"><span>Name:</span> <span>${name}</span></div>`;
+            receiptDetails.innerHTML += `<div class="receipt-item"><span>Email:</span> <span>${email}</span></div>`;
+            receiptDetails.innerHTML += `<div class="receipt-item"><span>Show:</span> <span>${bookingState.showName}</span></div>`;
+            receiptDetails.innerHTML += `<div class="receipt-item"><span>Date:</span> <span>${bookingState.showDate}</span></div>`;
+            
+            receiptDetails.innerHTML += `<div class="receipt-item">
+                <span>Tickets (${bookingState.selectedSeats.length} x ₹${bookingState.ticketPrice}):</span>
+                <span>₹${totalTicketCost}</span>
+            </div>`;
+            
+            if (Object.keys(bookingState.snacks).length > 0) {
+                receiptDetails.innerHTML += `<div style="margin: 10px 0; border-top: 1px dashed #ccc;"></div>`;
+                 Object.entries(bookingState.snacks).forEach(([name, { quantity, price }]) => {
+                    const itemCost = quantity * price;
+                    totalSnackCost += itemCost;
+                    receiptDetails.innerHTML += `<div class="receipt-item">
+                        <span>${name} (${quantity} x ₹${price}):</span>
+                        <span>₹${itemCost}</span>
+                    </div>`;
+                });
+            }
+            
+            const grandTotal = totalTicketCost + totalSnackCost;
+            receiptTotalAmount.textContent = `₹${grandTotal}`;
+        }
+
+        function resetBookingState() {
+             bookingState = {
+                showName: '',
+                showDate: '',
+                ticketPrice: 0,
+                selectedSeats: [],
+                snacks: {}
+            };
+            document.querySelectorAll('.quantity-control input').forEach(input => input.value = 0);
+            updateBookingSummary();
+        }
+
+        // --- Initial setup ---
+        document.addEventListener('DOMContentLoaded', () => {
+            showSlides();
+            showSection('home');
+        });
+    </script>
+</body>
+</html>
